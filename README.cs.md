@@ -17,6 +17,7 @@ Využívá Electron, Webpack, Vue, Express, Axios, Element-UI a Node. Jde o mult
 
 - Aktualizovali jsme závislosti sestavení, ověřili sestavení s Node.js 22 a čistou instalaci a sestavení pro Windows s Node.js 26.
 - Aktualizovali jsme Express v rámci verze 4 a přidali místní testy heartbeatu a stahování částí PKG.
+- Aktualizovali jsme Axios na verzi 1 při zachování JSON formátu požadavků pro PS4 a doplnili místní testy odpovědí a chyb.
 - Další aktualizace závislostí a ověření na skutečné PS4 zatím zbývají.
 
 ## Nové funkce ve verzi v2.*
@@ -92,7 +93,7 @@ npm ci
 npm run watch
 ```
 
-Příkaz `npm test` místně ověří serverový heartbeat a stahování částí souborů PKG. Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
+Příkaz `npm test` místně ověří serverové trasy a simulované požadavky na PS4. Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
 Při instalaci rozšíření vývojářských nástrojů se může ve vývojové konzoli objevit chyba `Invalid header: Does not start with Cr24`.
 Stávající integrace Sass také vypisuje upozornění na zastaralé postupy; její aktualizace vyžaduje pozdější přechod na novější nástroje sestavení.
 

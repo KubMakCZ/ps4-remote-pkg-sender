@@ -25,6 +25,7 @@ Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node.js, the app
 
 - Updated the build dependencies, verified compilation with Node.js 22, and verified clean installation and a Windows build with Node.js 26.
 - Updated Express within version 4 and added local tests for the heartbeat and ranged PKG downloads.
+- Updated Axios to version 1 while preserving the PS4 API's JSON request format, with local tests for responses and errors.
 - Further dependency upgrades and testing on a physical PS4 are still pending.
 
 ## New features in v2.*
@@ -97,7 +98,7 @@ npm ci
 npm run watch
 ```
 
-Run `npm test` to check the server heartbeat and ranged PKG downloads locally. Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
+Run `npm test` to check the server routes and simulated PS4 requests locally. Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
 The development console may report `Invalid header: Does not start with Cr24` while installing a developer-tools extension.
 The existing Sass integration also emits deprecation warnings; updating it requires a later build-tool migration.
 

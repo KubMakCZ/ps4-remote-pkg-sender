@@ -99,9 +99,11 @@ let ps4 = {
 
     request(url, data, options={}){
         let defaultOptions = { headers: { 'content-type':'application/x-www-form-urlencoded' } }
+        // The PS4 API expects JSON even when using this content type.
+        let body = data && typeof data === 'object' ? JSON.stringify(data) : data
 
         console.log("Request", url, data, options)
-        return axios.post(url, data, { ...defaultOptions, ...options})
+        return axios.post(url, body, { ...defaultOptions, ...options})
                 .catch( e => {
                     console.log("PS4 Plugin Error catcher", e)
 

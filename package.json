@@ -6,7 +6,7 @@
   "author": "Gkiokan <support@gkiokan.net>",
   "description": "Manage and send PKG files to your PS4 and PS5",
   "scripts": {
-    "test": "node --test server-routes.test.cjs axios-compat.test.cjs store-storage.test.cjs",
+    "test": "node --test server-routes.test.cjs axios-compat.test.cjs store-storage.test.cjs queue.test.cjs",
     "build": "electron-webpack && electron-builder --dir",
     "build:mac": "electron-webpack && electron-builder --mac",
     "build:win": "electron-webpack && electron-builder --win",

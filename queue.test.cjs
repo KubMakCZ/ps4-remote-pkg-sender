@@ -1,0 +1,180 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const test = require('node:test')
+const vm = require('node:vm')
+const babel = require('@babel/core')
+
+function loadModule(filename, vueComponent = false) {
+  const contents = fs.readFileSync(path.join(__dirname, filename), 'utf8')
+  const source = vueComponent ? contents.match(/<script>([\s\S]*?)<\/script>/)[1] : contents
+  const compiled = babel.transformSync(source, {
+    babelrc: false,
+    configFile: false,
+    presets: [['@babel/preset-env', { targets: { node: 'current' } }]]
+  }).code
+  const module = { exports: {} }
+  vm.runInNewContext(compiled, {
+    module,
+    exports: module.exports,
+    require: name => {
+      if (name === 'vuex-pathify') {
+        return { get() {}, sync() {}, make: { mutations: () => ({}), actions: () => ({}), getters: () => ({}) } }
+      }
+      return require(name)
+    },
+    console: { log() {}, error: console.error }
+  }, { filename })
+  return module.exports
+}
+
+const methods = loadModule(path.join('src', 'renderer', 'pages', 'Index.vue'), true).default.methods
+const queue = loadModule(path.join('src', 'renderer', 'store', 'modules', 'queue.js'))
+
+function createContext(files, ps4) {
+  const state = { queue: files, tasks: [], installed: [], logs: [] }
+  const messages = []
+  const logs = []
+  const context = {
+    queueFiles: state.queue,
+    queueScanner: true,
+    isPS5: false,
+    getPS4TargetApp: 'rpi',
+    notify: false,
+    $ps4: ps4,
+    $message: message => messages.push(message),
+    $root: { track() {}, sendPS4: entry => logs.push(entry) },
+    $store: {
+      getters: { 'server/findFile': () => null },
+      dispatch(name, payload) {
+        const action = name.replace(/^queue\//, '')
+        return queue.actions[action]({
+          state,
+          commit: (mutation, value) => queue.mutations[mutation](state, value)
+        }, payload)
+      }
+    }
+  }
+  Object.assign(context, methods)
+  context.clearInterval = () => {}
+  context.startInterval = () => {}
+  return { context, state, messages, logs }
+}
+
+function file(name, status = 'in queue') {
+  return { name, path: name, url: `http://example.test/${name}`, status, logs: [] }
+}
+
+test('PS4 scanner selects the first waiting item and ignores finished items', async () => {
+  const finished = file('finished.pkg', 'finish')
+  const first = file('first.pkg')
+  const second = file('second.pkg')
+  const sent = []
+  const { context, state } = createContext([finished, first, second], {
+    install: async item => {
+      sent.push(item.name)
+      return { data: { status: 'success', task_id: 11 } }
+    }
+  })
+
+  await context.handleQueueScannerNextItem()
+  assert.deepEqual(sent, ['first.pkg'])
+  assert.equal(first.status, 'installing')
+  assert.equal(first.task, 11)
+  assert.equal(second.status, 'in queue')
+  assert.equal(state.tasks.length, 1)
+})
+
+test('empty scanner does not start an installation', async () => {
+  const { context, messages } = createContext([file('finished.pkg', 'finish')], {
+    install: () => assert.fail('No package should be sent')
+  })
+
+  await context.handleQueueScannerNextItem()
+  assert.match(messages[0].message, /no items/i)
+})
+
+test('finishing a PS4 task records it and starts the next waiting item', async () => {
+  const first = file('first.pkg')
+  const second = file('second.pkg')
+  const sent = []
+  const { context, state } = createContext([first, second], {
+    install: async item => {
+      sent.push(item.name)
+      return { data: { status: 'success', task_id: sent.length } }
+    },
+    getTask: async () => ({
+      data: { status: 'success', length: 100, transferred: 100, rest_sec_total: 0 }
+    })
+  })
+
+  await context.handleQueueScannerNextItem()
+  context.info(first)
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(first.status, 'finish')
+  assert.equal(first.percentage, 100)
+  assert.equal(state.installed[0], first)
+  assert.deepEqual(sent, ['first.pkg', 'second.pkg'])
+  assert.equal(second.status, 'installing')
+})
+
+test('finishing a task does not start the next item when the scanner is disabled', async () => {
+  const first = file('first.pkg', 'installing')
+  const second = file('second.pkg')
+  const { context, state } = createContext([first, second], {
+    install: () => assert.fail('Scanner is disabled'),
+    getTask: async () => ({
+      data: { status: 'success', length: 100, transferred: 100, rest_sec_total: 0 }
+    })
+  })
+  context.queueScanner = false
+
+  context.info(first)
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(first.status, 'finish')
+  assert.equal(state.installed[0], first)
+  assert.equal(second.status, 'in queue')
+})
+
+test('an install request error does not mark the item installed or send the next one', async () => {
+  const first = file('first.pkg')
+  const second = file('second.pkg')
+  const sent = []
+  const { context, state, logs } = createContext([first, second], {
+    install: async item => {
+      sent.push(item.name)
+      throw new Error('Connection failed')
+    }
+  })
+
+  await context.handleQueueScannerNextItem()
+  assert.deepEqual(sent, ['first.pkg'])
+  assert.equal(state.installed.length, 0)
+  assert.equal(second.status, 'in queue')
+  assert.ok(logs.some(entry => entry.msg === 'Install error' && entry.type === 'error'))
+})
+
+test('an unfinished transfer with zero remaining time stays in progress', {
+  skip: 'Known issue: zero remaining time is treated as completion'
+}, async () => {
+  const first = file('first.pkg', 'installing')
+  const second = file('second.pkg')
+  const sent = []
+  const { context, state } = createContext([first, second], {
+    install: async item => {
+      sent.push(item.name)
+      return { data: { status: 'success', task_id: 2 } }
+    },
+    getTask: async () => ({
+      data: { status: 'success', length: 100, transferred: 50, rest_sec_total: 0 }
+    })
+  })
+
+  context.info(first)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(first.status, 'installing')
+  assert.equal(state.installed.length, 0)
+  assert.deepEqual(sent, [])
+})

@@ -86,7 +86,7 @@ npm ci
 npm run watch
 ```
 
-Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
+Příkaz `npm test` místně ověří serverový heartbeat a stahování částí souborů PKG. Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
 Při instalaci rozšíření vývojářských nástrojů se může ve vývojové konzoli objevit chyba `Invalid header: Does not start with Cr24`.
 Stávající integrace Sass také vypisuje upozornění na zastaralé postupy; její aktualizace vyžaduje pozdější přechod na novější nástroje sestavení.
 

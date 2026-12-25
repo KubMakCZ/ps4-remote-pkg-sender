@@ -91,7 +91,7 @@ npm ci
 npm run watch
 ```
 
-Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
+Run `npm test` to check the server heartbeat and ranged PKG downloads locally. Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
 The development console may report `Invalid header: Does not start with Cr24` while installing a developer-tools extension.
 The existing Sass integration also emits deprecation warnings; updating it requires a later build-tool migration.
 

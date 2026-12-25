@@ -13,9 +13,7 @@ This repository is a fork of [Gkiokan's PS4 Remote PKG Sender](https://github.co
 
 The goal of this fork is to make the application easier and more reliable to use for remotely sending fPKG and homebrew PKG files to a PS4. We aim to continue work on the existing unfinished TODOs and identify further improvements. Unchecked items and the ideas below are plans, not completed features.
 
-Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node this does not have any extra
-dependencies. With this we can createa a cross platform application that works on mac, linux and Windows
-and provides a nice GUI.  
+Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node.js, the application provides a graphical interface for macOS, Linux and Windows.
 
 ![PS4 Package Sender Main Application Windows](https://github.com/Gkiokan/ps4-remote-pkg-sender/blob/master/screenshot.jpg)
 
@@ -83,6 +81,18 @@ These are proposals to investigate, not completed features:
 - [ ] Improve accessibility and make configuration easier for first-time users.
 - [ ] Add automated tests for server routes, queue handling and common error scenarios.
 - [ ] Review network exposure and provide clear guidance before enabling access outside the local network.
+
+## Development
+
+The development build has been verified on Windows with Node.js 22. Install dependencies and start the development environment with:
+
+```bash
+npm ci
+npm run watch
+```
+
+Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
+The development console may report `Invalid header: Does not start with Cr24` while installing a developer-tools extension.
 
 ## How To  
 So there you have it. How can you use it?  

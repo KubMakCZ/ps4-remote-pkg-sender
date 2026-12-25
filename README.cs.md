@@ -77,6 +77,18 @@ Jde o návrhy k prověření, nikoli o hotové funkce:
 - [ ] Přidat automatizované testy serverových tras, zpracování fronty a běžných chybových stavů.
 - [ ] Prověřit vystavení služeb do sítě a před povolením přístupu mimo místní síť poskytnout jasná bezpečnostní doporučení.
 
+## Vývoj
+
+Vývojové sestavení bylo ověřeno ve Windows s Node.js 22. Závislosti nainstaluješ a vývojové prostředí spustíš příkazy:
+
+```bash
+npm ci
+npm run watch
+```
+
+Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
+Při instalaci rozšíření vývojářských nástrojů se může ve vývojové konzoli objevit chyba `Invalid header: Does not start with Cr24`.
+
 ## Návod
 
 ### Na PS4

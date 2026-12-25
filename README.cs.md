@@ -79,7 +79,7 @@ Jde o návrhy k prověření, nikoli o hotové funkce:
 
 ## Vývoj
 
-Vývojové sestavení bylo ověřeno ve Windows s Node.js 22. Závislosti nainstaluješ a vývojové prostředí spustíš příkazy:
+Vývojové sestavení bylo ověřeno ve Windows s Node.js 22 a 26. Závislosti nainstaluješ a vývojové prostředí spustíš příkazy:
 
 ```bash
 npm ci
@@ -88,6 +88,7 @@ npm run watch
 
 Příkaz `npm run webpack` aplikaci sestaví; `npm run build` vytvoří rozbalené sestavení ve složce `release/`.
 Při instalaci rozšíření vývojářských nástrojů se může ve vývojové konzoli objevit chyba `Invalid header: Does not start with Cr24`.
+Stávající integrace Sass také vypisuje upozornění na zastaralé postupy; její aktualizace vyžaduje pozdější přechod na novější nástroje sestavení.
 
 ## Návod
 

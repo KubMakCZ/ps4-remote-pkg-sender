@@ -84,7 +84,7 @@ These are proposals to investigate, not completed features:
 
 ## Development
 
-The development build has been verified on Windows with Node.js 22. Install dependencies and start the development environment with:
+The development build has been verified on Windows with Node.js 22 and 26. Install dependencies and start the development environment with:
 
 ```bash
 npm ci
@@ -93,6 +93,7 @@ npm run watch
 
 Run `npm run webpack` to compile the application, or `npm run build` to create an unpacked build in `release/`.
 The development console may report `Invalid header: Does not start with Cr24` while installing a developer-tools extension.
+The existing Sass integration also emits deprecation warnings; updating it requires a later build-tool migration.
 
 ## How To  
 So there you have it. How can you use it?  

@@ -13,6 +13,12 @@ Využívá Electron, Webpack, Vue, Express, Axios, Element-UI a Node. Jde o mult
 - [Úplný přehled změn](Changelog.md)
 - [Průvodce řešením problémů](Troubleshoot.md)
 
+## Pokrok v tomto forku
+
+- Aktualizovali jsme závislosti sestavení, ověřili sestavení s Node.js 22 a čistou instalaci a sestavení pro Windows s Node.js 26.
+- Aktualizovali jsme Express v rámci verze 4 a přidali místní testy heartbeatu a stahování částí PKG.
+- Další aktualizace závislostí a ověření na skutečné PS4 zatím zbývají.
+
 ## Nové funkce ve verzi v2.*
 
 Přepracovaná verze nabízí lepší grafické rozhraní a přehledněji uspořádané funkce:

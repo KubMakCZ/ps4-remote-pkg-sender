@@ -21,6 +21,12 @@ Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node.js, the app
 
 [![Troubleshooting Guide](https://img.shields.io/badge/Checkout%20-Troubleshooting%20Guide-brightgreen)](Troubleshoot.md)
 
+## Progress in this fork
+
+- Updated the build dependencies, verified compilation with Node.js 22, and verified clean installation and a Windows build with Node.js 26.
+- Updated Express within version 4 and added local tests for the heartbeat and ranged PKG downloads.
+- Further dependency upgrades and testing on a physical PS4 are still pending.
+
 ## New features in v2.*
 The refactored Version provides a better GUI and technicall more ordered features.  
 - [x] Configure your server with your base path  

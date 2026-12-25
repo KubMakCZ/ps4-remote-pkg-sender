@@ -9,7 +9,9 @@
 [![downloads](https://img.shields.io/github/downloads/gkiokan/ps4-remote-pkg-sender/total)](https://github.com/Gkiokan/ps4-remote-pkg-sender/releases)
 [![last_commit](https://img.shields.io/github/last-commit/gkiokan/ps4-remote-pkg-sender)](https://github.com/Gkiokan/ps4-remote-pkg-sender)
 
-This application has been highly inspired by @irefuse and is a full refactored version of the orginal repo.  
+This repository is a fork of [Gkiokan's PS4 Remote PKG Sender](https://github.com/Gkiokan/ps4-remote-pkg-sender), which was inspired by @irefuse and refactored the original project. Thanks to the original authors and contributors for their work.
+
+The goal of this fork is to make the application easier and more reliable to use for remotely sending fPKG and homebrew PKG files to a PS4. We aim to continue work on the existing unfinished TODOs and identify further improvements. Unchecked items and the ideas below are plans, not completed features.
 
 Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node this does not have any extra
 dependencies. With this we can createa a cross platform application that works on mac, linux and Windows
@@ -69,6 +71,18 @@ The refactored Version provides a better GUI and technicall more ordered feature
 - [ ] Chrome Extension for external usage  
 - [ ] GoldHen Cheats Manager  
 - [ ] Integrated FTP Client  
+
+## Further ideas for this fork
+
+These are proposals to investigate, not completed features:
+
+- [ ] Check the selected file, console address and server connectivity before starting an installation.
+- [ ] Provide clearer connection and installation errors with practical troubleshooting suggestions.
+- [ ] Make queue progress, current status and failed items easier to understand.
+- [ ] Investigate safe retry and recovery options after an interrupted transfer or installation.
+- [ ] Improve accessibility and make configuration easier for first-time users.
+- [ ] Add automated tests for server routes, queue handling and common error scenarios.
+- [ ] Review network exposure and provide clear guidance before enabling access outside the local network.
 
 ## How To  
 So there you have it. How can you use it?  

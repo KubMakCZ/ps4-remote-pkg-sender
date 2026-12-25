@@ -2,7 +2,9 @@
 
 [English version](README.md)
 
-Tato aplikace je výrazně inspirována projektem od @irefuse a představuje kompletně přepracovanou verzi původního repozitáře.
+Tento repozitář je fork projektu [PS4 Remote PKG Sender od Gkiokana](https://github.com/Gkiokan/ps4-remote-pkg-sender), který byl inspirován projektem od @irefuse a přepracoval původní projekt. Děkujeme původním autorům a přispěvatelům za jejich práci.
+
+Cílem tohoto forku je zpříjemnit a zjednodušit používání aplikace a zvýšit její spolehlivost při vzdáleném odesílání souborů fPKG a homebrew PKG na PS4. Chceme pokračovat v práci na dosud nedokončených původních úkolech a hledat další možnosti vylepšení. Nezaškrtnuté položky a nápady níže jsou plány, nikoli hotové funkce.
 
 Využívá Electron, Webpack, Vue, Express, Axios, Element-UI a Node. Jde o multiplatformní aplikaci s grafickým rozhraním pro macOS, Linux a Windows.
 
@@ -62,6 +64,18 @@ Přepracovaná verze nabízí lepší grafické rozhraní a přehledněji uspoř
 - [ ] Rozšíření pro Chrome
 - [ ] Správce cheatů GoldHEN
 - [ ] Integrovaný FTP klient
+
+## Další nápady pro tento fork
+
+Jde o návrhy k prověření, nikoli o hotové funkce:
+
+- [ ] Před zahájením instalace zkontrolovat vybraný soubor, adresu konzole a dostupnost serveru.
+- [ ] Zobrazovat srozumitelnější chyby připojení a instalace s praktickými doporučeními.
+- [ ] Zpřehlednit průběh fronty, aktuální stav a neúspěšné položky.
+- [ ] Prověřit možnosti bezpečného opakování a obnovení po přerušení přenosu nebo instalace.
+- [ ] Zlepšit přístupnost a usnadnit nastavení novým uživatelům.
+- [ ] Přidat automatizované testy serverových tras, zpracování fronty a běžných chybových stavů.
+- [ ] Prověřit vystavení služeb do sítě a před povolením přístupu mimo místní síť poskytnout jasná bezpečnostní doporučení.
 
 ## Návod
 

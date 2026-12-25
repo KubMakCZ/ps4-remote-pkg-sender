@@ -163,6 +163,7 @@
 <script>
 import { get, sync } from 'vuex-pathify'
 import JSON5 from 'json5'
+import { URL } from 'url'
 
 export default {
     name: 'Index',
@@ -281,11 +282,23 @@ export default {
         },
 
         async start(file){
+            let requestFile = file
+            if(file.type === 'local' || file.type === 'dragged'){
+                const servingFile = this.$store.getters['server/findFile'](file)
+                if(!servingFile || !servingFile.url){
+                    const message = 'File is not available on the server: ' + file.name
+                    this.log(message, file, 'error')
+                    this.$message({ message, type: 'error' })
+                    return
+                }
+                requestFile = { ...file, url: servingFile.url, image: servingFile.image }
+            }
+
             // ps5 version 
             if( this.isPS5 ){            
                 this.log(file.name + ' install request')                
 
-                return await this.$ps5.install(file)
+                return await this.$ps5.install(requestFile)
                     .then( (data) => {
                         // this.$message({ message: file.name + ' send to PS5', file, type: "info" })                        
                         console.log(data)
@@ -337,7 +350,7 @@ export default {
             // ps4 simple goldhen
             if( this.getPS4TargetApp == 'goldhen' ){
                 console.log("GoldHEN Install request")
-                return this.$ps4_goldhen.install(file)
+                return this.$ps4_goldhen.install(requestFile)
                     .then( data => {
                         console.log("GodlHEN Request Done. Check response")
                         console.log(data)
@@ -359,9 +372,9 @@ export default {
 
             this.clearInterval(file)
 
-            this.log("Install Request", { type : 'direct', packages: [file.url] })
+            this.log("Install Request", { type : 'direct', packages: [requestFile.url] })
 
-            await this.$ps4.install(file)
+            await this.$ps4.install(requestFile)
                 .then( ({ data }) => {
                     this.log(file.name + ' install', data)
 
@@ -437,6 +450,20 @@ export default {
         },
 
         resume(file){
+            if(file.type === 'local' || file.type === 'dragged'){
+                let currentUrl = false
+                try {
+                    currentUrl = new URL(file.previousUrl || file.url).pathname.startsWith('/~rpsv2/')
+                } catch(error) {
+                    console.warn('Invalid task URL', error)
+                }
+                if(!currentUrl){
+                    const message = 'This task uses an obsolete server URL. Remove the task from PS4 and re-add the file to the queue.'
+                    this.log(message, file, 'error')
+                    this.$message({ message, type: 'error' })
+                    return
+                }
+            }
             console.log(file.name + ' continue task id ' + file.task)
 
             this.clearInterval(file)
@@ -568,21 +595,23 @@ export default {
 
         startInterval(file){
             this.clearInterval(file)
-            this.ints[file.patchedFilename] = setInterval( () => {
+            this.ints['file:' + (file.path || file.url)] = setInterval( () => {
                 // console.log(file.name + ' ' + file.percentage)
                 this.info(file)
             }, this.updateInterval)
         },
 
         haveInterval(file){
-            if(this.ints[file.patchedFilename])
-                return this.ints[file.patchedFilename]
+            if(this.ints['file:' + (file.path || file.url)])
+                return this.ints['file:' + (file.path || file.url)]
 
             return false
         },
 
         clearInterval(file){
-            clearInterval(this.ints[file.patchedFilename])
+            const key = 'file:' + (file.path || file.url)
+            clearInterval(this.ints[key])
+            delete this.ints[key]
         },
 
         setStatus(file, status){
@@ -633,7 +662,8 @@ export default {
                     center: true,
                     })
                     .then(() => {
-                        this.ints.map( i => clearInterval(i) )
+                        Object.values(this.ints).forEach(i => clearInterval(i))
+                        this.ints = []
                         this.servingFiles.map( file => file.status = 'serving')
                         this.draggedServingFiles.map( file => file.status = 'serving')
 

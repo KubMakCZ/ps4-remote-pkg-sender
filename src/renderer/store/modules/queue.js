@@ -64,6 +64,20 @@ export const mutations = {
         let i = state.queue.findIndex( x => matchesKey(x, key))
         if(i == -1) throw new Error('Queue item not found: ' + key)
         state.queue[i].task = id
+        if(id === '') delete state.queue[i].previousUrl
+    },
+
+    updateFileUrl(state, { file, url, image }){
+        const key = fileKey(file)
+        const item = state.queue.find( x => matchesKey(x, key))
+        if(!item){
+            console.warn('Cannot update URL for removed queue item: ' + key)
+            return
+        }
+        if(item.task && item.url && item.url !== url && !item.previousUrl)
+            item.previousUrl = item.url
+        item.url = url
+        item.image = image
     },
 
     addLog(state, log){
@@ -114,6 +128,10 @@ export const actions = {
 
     task({ commit }, data){
         commit('task', data)
+    },
+
+    updateFileUrl({ commit }, data){
+        commit('updateFileUrl', data)
     },
 
     addLog({ commit }, log){

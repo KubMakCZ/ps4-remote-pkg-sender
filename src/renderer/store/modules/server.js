@@ -92,10 +92,9 @@ export const getters = {
   ...make.getters(state),
 
   findFile: (state) => (file) => {
-    if( file.type == 'dragged')
-        return state.draggedServingFiles.find( x => x.path == file.path)    
-
-    return state.servingFiles.find( x => x.path == file.path)
+    const primary = file.type == 'dragged' ? state.draggedServingFiles : state.servingFiles
+    const secondary = file.type == 'dragged' ? state.servingFiles : state.draggedServingFiles
+    return primary.find( x => x.path == file.path) || secondary.find( x => x.path == file.path)
   }
   // overwrite default `items` getter
   // allFiles: state => {

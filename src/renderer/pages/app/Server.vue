@@ -26,6 +26,8 @@
 <script>
 import fs from 'fs'
 import path from 'path'
+import { createHash } from 'crypto'
+import { URL } from 'url'
 import { get, sync } from 'vuex-pathify'
 import { shell, ipcRenderer } from 'electron'
 
@@ -77,6 +79,7 @@ export default {
         draggedFiles: get('server/draggedFiles'),
         draggedServingFiles: get('server/draggedServingFiles'),
         serverFiles: get('server/serverFiles'),        
+        queueFiles: get('queue/queue'),
         servingFiles: get('server/servingFiles'),
         status: sync('server/status'),
         app: get('server/app'),
@@ -217,6 +220,11 @@ export default {
             this.host.router = new express.Router()
             this.$store.dispatch('server/setRoutes', [])
             this.addHearthbeatEndpoint()
+            const files = [
+                ...this.serverFiles,
+                ...this.draggedFiles.map(file => ({ ...file, patchedFilename: 'dragged/' + file.patchedFilename }))
+            ]
+            this.blockConflictingRoutes(files)
             this.addFilesFromBasePath()
             this.addDraggedFilesToServer()
             this.$store.dispatch('server/setRoutes', this.getRegisteredRoutes())
@@ -272,25 +280,87 @@ export default {
             console.log(servingFiles)
         },
 
+        fileRoute(file){
+            if(typeof file.path !== 'string' || !file.path)
+                throw new Error('Cannot create a package route without a file path')
+            const id = createHash('sha256').update(file.path).digest('hex')
+            const name = path.basename(file.path).replace(/[^a-zA-Z0-9-_.]/g, '') || 'package.pkg'
+            return '/~rpsv2/' + id + '/' + name
+        },
+
+        blockConflictingRoutes(files){
+            const routes = new Map()
+            const conflicts = new Map()
+            const addRoute = (name, file, type) => {
+                const key = name.toLowerCase().replace(/\/+$/, '')
+                const previous = routes.get(key)
+                if(previous && (previous.path !== file.path || previous.type !== type))
+                    conflicts.set(key, name)
+                else if(!previous)
+                    routes.set(key, { path: file.path, type })
+            }
+            files.forEach(file => {
+                const legacy = '/' + file.patchedFilename
+                const unique = this.fileRoute(file)
+                const names = [legacy, unique]
+                names.forEach(route => {
+                    addRoute(route, file, 'file')
+                    addRoute(route + '/icon0.png', file, 'icon')
+                })
+            })
+            const origin = new URL('http://' + this.ip + ':' + this.port).origin
+            this.queueFiles.forEach(file => {
+                if(file.type !== 'local' && file.type !== 'dragged') return
+                const savedUrls = [file.url, file.previousUrl]
+                savedUrls.filter(Boolean).forEach(savedUrl => {
+                    let parsed
+                    try {
+                        parsed = new URL(savedUrl)
+                    } catch(error) {
+                        this.$store.dispatch('server/addLog', 'Invalid saved package URL: ' + savedUrl)
+                        return
+                    }
+                    if(parsed.origin === origin){
+                        addRoute(parsed.pathname, file, 'file')
+                        addRoute(parsed.pathname + '/icon0.png', file, 'icon')
+                    }
+                })
+            })
+            conflicts.forEach(route => {
+                this.host.router.get(route, (request, response) => {
+                    response.status(409).send('Ambiguous package URL')
+                })
+                this.$store.dispatch('server/addLog', 'Blocked ambiguous package URL: ' + route)
+            })
+        },
+
         addFileEndpoint(file){
             // this.$store.dispatch('server/addLog', "Create endpoint " + file.patchedFilename)
-            this.host.router.get(`/${file.patchedFilename}`, function(request, response){
+            const route = this.fileRoute(file)
+            this.host.router.get(route, function(request, response){
                 response.status(200).download(file.path, file.name)
             })
-
-            // add Image callback to file as ${file}/icon0.png
-            this.host.router.get(`/${file.patchedFilename}/icon0.png`, async (request, response) => await this.fileImageCallbackResponse(file, request, response) )
+            this.host.router.get(route + '/icon0.png', async (request, response) => await this.fileImageCallbackResponse(file, request, response))
+            const legacy = '/' + file.patchedFilename
+            const legacyUnavailable = (request, response) => {
+                response.status(410).send('This package URL is no longer available')
+            }
+            this.host.router.get(legacy, legacyUnavailable)
+            this.host.router.get(legacy + '/icon0.png', legacyUnavailable)
 
             // Validate a couple states
             let inQueue = this.$store.getters['queue/isInQueue'](file)
             let isInstalled = this.$store.getters['queue/isInstalled'](file)
 
-            file.url    = 'http://' + this.ip + ':' + this.port + '/' + file.patchedFilename
+            file.url    = 'http://' + this.ip + ':' + this.port + route
             file.image  = file.url + '/icon0.png'
             file.status = 'serving'
 
-            if(inQueue)
+            if(inQueue){
               file.status = 'in queue'
+              if(inQueue.url !== file.url || inQueue.image !== file.image)
+                this.$store.dispatch('queue/updateFileUrl', { file, url: file.url, image: file.image })
+            }
 
             if(isInstalled)
               file.status = 'installed'

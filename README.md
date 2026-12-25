@@ -30,7 +30,8 @@ Based on Electron, Webpack, Vue, Express, Axios, Element-UI and Node.js, the app
 - Routed Vuex storage access through the main Electron process to reduce simultaneous writes to `vuex.json` during startup.
 - Added local tests for PS4 queue selection, completion and installation request errors. Incomplete transfers no longer finish solely because the reported remaining time is zero or progress rounds to 100%; invalid progress is logged.
 - Queue entries and installed files are identified by their path or URL rather than their name.
-- Known limitation: different local files may still receive the same server URL when their patched filenames match. Avoid sending same-named files until this is addressed; the corresponding test is skipped.
+- The built-in server gives local files stable, distinct URLs based on their paths, including files with the same name. Queued local files use the current server URL.
+- **Before upgrading:** finish active transfers. Old built-in server URLs are blocked to prevent serving the wrong file. Saved local or dragged queue entries are updated when their files are available; manually entered links must be replaced. Tasks started with old URLs must be removed and re-added rather than resumed.
 - One user test on a physical PS4 installed and launched a game without the earlier startup error; broader testing and further dependency upgrades are still pending.
 
 ## New features in v2.*

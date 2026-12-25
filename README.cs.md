@@ -22,7 +22,8 @@ Využívá Electron, Webpack, Vue, Express, Axios, Element-UI a Node. Jde o mult
 - Přesunuli jsme přístup k úložišti Vuex do hlavního procesu Electronu, aby se při spuštění omezily souběžné zápisy do `vuex.json`.
 - Přidali jsme místní testy výběru položky ve frontě, dokončení a chyb požadavku na instalaci. Nedokončený přenos se již neoznačí za hotový jen kvůli nulovému zbývajícímu času nebo zaokrouhlení na 100 %; neplatný průběh se zaznamená do protokolu.
 - Položky fronty a nainstalované soubory se rozlišují podle cesty nebo URL, nikoli pouze podle názvu.
-- Známé omezení: různé místní soubory mohou stále získat stejnou serverovou adresu, pokud mají stejný upravený název. Do vyřešení neposílej soubory se stejným názvem; odpovídající test je přeskočen.
+- Vestavěný server přiděluje místním souborům stabilní rozdílné adresy podle jejich cesty, a to i při stejném názvu. Položky fronty používají aktuální adresu serveru.
+- **Před aktualizací:** dokonči běžící přenosy. Staré adresy vestavěného serveru jsou zablokované, aby nedošlo k odeslání nesprávného souboru. Uložené místní a přetažené položky fronty se aktualizují, jakmile jsou jejich soubory dostupné; ručně zadané odkazy je nutné nahradit. Úlohy spuštěné se starou adresou je nutné odstranit a soubor přidat znovu, nikoli je obnovit.
 - Při jednom uživatelském testu na skutečné PS4 se hra nainstalovala a spustila bez předchozí chyby při startu aplikace; širší testování a další aktualizace závislostí zatím zbývají.
 
 ## Nové funkce ve verzi v2.*

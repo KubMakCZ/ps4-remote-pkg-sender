@@ -1,5 +1,25 @@
 import { make } from 'vuex-pathify'
 
+function fileKey(file){
+    const key = file && (file.path || file.url)
+    if(typeof key !== 'string' || !key.trim())
+        throw new Error('Queue item requires a path or URL')
+    return key
+}
+
+function matchesKey(file, key){
+    return file && (file.path || file.url) === key
+}
+
+function findFile(files, file){
+    const key = file && (file.path || file.url)
+    if(typeof key !== 'string' || !key.trim()){
+        console.warn('Cannot identify queue item without a path or URL', file)
+        return
+    }
+    return files.find( x => matchesKey(x, key))
+}
+
 export const state = {
     queue: [],
     tasks: [],
@@ -24,7 +44,8 @@ export const mutations = {
     },
 
     removeQueue(state, file){
-        state.queue = state.queue.filter( x => x.name != file.name)
+        const key = fileKey(file)
+        state.queue = state.queue.filter( x => !matchesKey(x, key))
     },
 
     toInstalled(state, file){
@@ -32,12 +53,16 @@ export const mutations = {
     },
 
     status(state, { file, status }){
-        let i  = state.queue.findIndex( x => x.name == file.name)
+        const key = fileKey(file)
+        let i = state.queue.findIndex( x => matchesKey(x, key))
+        if(i == -1) throw new Error('Queue item not found: ' + key)
         state.queue[i].status = status
     },
 
     task(state, { file, id }){
-        let i  = state.queue.findIndex( x => x.name == file.name)
+        const key = fileKey(file)
+        let i = state.queue.findIndex( x => matchesKey(x, key))
+        if(i == -1) throw new Error('Queue item not found: ' + key)
         state.queue[i].task = id
     },
 
@@ -67,7 +92,8 @@ export const actions = {
     },
 
     installed({ commit, state }, file){
-        let i = state.installed.findIndex( x => x.name == file.name)
+        const key = fileKey(file)
+        let i = state.installed.findIndex( x => matchesKey(x, key))
         console.log(file.name + ' installed. lets check file at pos '+ i)
 
         // file not installed yet
@@ -109,16 +135,15 @@ export const getters = {
   ...make.getters(state),
 
   isInQueue: (state) => (file) => {
-    // return state.queue.find( x => x.name == file.name)
-    return state.queue.find( x => x.path == file.path)
+    return findFile(state.queue, file)
   },
 
   isInQueueUnique: (state) => (file) => {
-    return state.queue.find( x => x.path == file.path)
+    return findFile(state.queue, file)
   },
 
   isInstalled: (state) => (file) => {
-    return state.installed.find( x => x.path == file.path)
+    return findFile(state.installed, file)
   }
 
   // overwrite default `items` getter

@@ -23,7 +23,7 @@ function loadModule(filename, vueComponent = false) {
       }
       return require(name)
     },
-    console: { log() {}, error: console.error }
+    console: { log() {}, warn() {}, error: console.error }
   }, { filename })
   return module.exports
 }
@@ -64,6 +64,71 @@ function createContext(files, ps4) {
 function file(name, status = 'in queue') {
   return { name, path: name, url: `http://example.test/${name}`, status, logs: [] }
 }
+
+test('queue updates and removes only the file with the matching path', () => {
+  const first = { ...file('game.pkg'), path: 'C:\\games\\first\\game.pkg' }
+  const second = { ...file('game.pkg'), path: 'C:\\games\\second\\game.pkg' }
+  const { context, state } = createContext([first, second], {})
+
+  context.setTask(second, 42)
+  context.setStatus(second, 'installing')
+  assert.equal(first.task, undefined)
+  assert.equal(first.status, 'in queue')
+  assert.equal(second.task, 42)
+  assert.equal(second.status, 'installing')
+
+  context.$store.dispatch('queue/removeFromQueue', second)
+  assert.equal(state.queue.length, 1)
+  assert.equal(state.queue[0], first)
+})
+
+test('installed packages with the same name retain their distinct paths', () => {
+  const first = { ...file('game.pkg'), path: 'C:\\games\\first\\game.pkg' }
+  const second = { ...file('game.pkg'), path: 'C:\\games\\second\\game.pkg' }
+  const { context, state } = createContext([first, second], {})
+
+  context.$store.dispatch('queue/installed', first)
+  context.$store.dispatch('queue/installed', second)
+  assert.equal(state.installed.length, 2)
+  assert.equal(state.installed[0], first)
+  assert.equal(state.installed[1], second)
+  assert.equal(queue.getters.isInstalled(state)(second), second)
+})
+
+test('URL-only queue entries are distinguished by URL', () => {
+  const first = { ...file('game.pkg'), path: undefined, url: 'http://example.test/first/game.pkg' }
+  const second = { ...file('game.pkg'), path: undefined, url: 'http://example.test/second/game.pkg' }
+  const { context, state } = createContext([first, second], {})
+
+  assert.equal(queue.getters.isInQueue(state)(second), second)
+  context.setTask(second, 42)
+  assert.equal(first.task, undefined)
+  assert.equal(second.task, 42)
+  context.$store.dispatch('queue/removeFromQueue', second)
+  assert.equal(state.queue.length, 1)
+  assert.equal(state.queue[0], first)
+})
+
+test('a queue item without a path or URL cannot remove another item by name', () => {
+  const first = file('game.pkg')
+  const unidentified = { ...file('game.pkg'), path: undefined, url: undefined }
+  const { context, state } = createContext([first], {})
+
+  assert.throws(() => context.$store.dispatch('queue/removeFromQueue', unidentified), /path or URL/i)
+  assert.throws(() => context.setStatus(unidentified, 'installing'), /path or URL/i)
+  assert.throws(() => context.setTask(unidentified, 42), /path or URL/i)
+  assert.equal(state.queue.length, 1)
+  assert.equal(state.queue[0], first)
+  assert.equal(first.status, 'in queue')
+})
+
+test('looking up a remote item without a URL does not prevent rendering the list', () => {
+  const first = file('game.pkg')
+  const unidentified = { ...file('game.pkg'), path: undefined, url: undefined }
+  const { state } = createContext([first], {})
+
+  assert.equal(queue.getters.isInQueue(state)(unidentified), undefined)
+})
 
 test('PS4 scanner selects the first waiting item and ignores finished items', async () => {
   const finished = file('finished.pkg', 'finish')

@@ -52,6 +52,27 @@ function request(port, route, headers = {}) {
   })
 }
 
+test('files with the same name receive different server URLs', {
+  skip: 'Known issue: duplicate patched filenames create the same server URL'
+}, () => {
+  const methods = loadServerMethods()
+  const context = {
+    host: { router: { get() {} } },
+    ip: '127.0.0.1',
+    port: 8337,
+    $store: { getters: { 'queue/isInQueue': () => false, 'queue/isInstalled': () => false } }
+  }
+  Object.assign(context, methods)
+  const first = context.addFileEndpoint({
+    name: 'game.pkg', path: 'C:\\games\\first\\game.pkg', patchedFilename: 'game.pkg'
+  })
+  const second = context.addFileEndpoint({
+    name: 'game.pkg', path: 'C:\\games\\second\\game.pkg', patchedFilename: 'game.pkg'
+  })
+
+  assert.notEqual(first.url, second.url, 'different files must not share a server URL')
+})
+
 test('server exposes heartbeat and supports ranged PKG downloads', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pkg-sender-test-'))
   const filePath = path.join(directory, 'example.pkg')

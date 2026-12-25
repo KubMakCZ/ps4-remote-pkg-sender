@@ -19,7 +19,7 @@ Využívá Electron, Webpack, Vue, Express, Axios, Element-UI a Node. Jde o mult
 - Aktualizovali jsme Express v rámci verze 4 a přidali místní testy heartbeatu a stahování částí PKG.
 - Aktualizovali jsme Axios na verzi 1 při zachování JSON formátu požadavků pro PS4 a doplnili místní testy odpovědí a chyb.
 - Přesunuli jsme přístup k úložišti Vuex do hlavního procesu Electronu, aby se při spuštění omezily souběžné zápisy do `vuex.json`.
-- Přidali jsme místní testy výběru položky ve frontě, dokončení a chyb požadavku na instalaci. Test možného předčasného dokončení při nulovém zbývajícím čase je do opravy přeskočen.
+- Přidali jsme místní testy výběru položky ve frontě, dokončení a chyb požadavku na instalaci. Nedokončený přenos se již neoznačí za hotový jen kvůli nulovému zbývajícímu času nebo zaokrouhlení na 100 %; neplatný průběh se zaznamená do protokolu.
 - Při jednom uživatelském testu na skutečné PS4 se hra nainstalovala a spustila bez předchozí chyby při startu aplikace; širší testování a další aktualizace závislostí zatím zbývají.
 
 ## Nové funkce ve verzi v2.*

@@ -497,11 +497,15 @@ export default {
                     if(data.status && data.status == 'success'){
                         let length = Math.round(parseInt(data.length))
                         let done   = Math.round(parseInt(data.transferred))
+                        if(!Number.isFinite(length) || !Number.isFinite(done) || length < 0 || done < 0 || (length == 0 && done > 0)){
+                            this.clearInterval(file)
+                            this.log(file.name + ' invalid task progress', data, 'error')
+                            return
+                        }
+
                         let onePercent = 100 / length
                         let percent = Math.round(done * onePercent)
                         // console.log("percent", length, done, onePercent, percent)
-                        let isWorking = data.length != data.transferred
-                        let haveRestTime = data.rest_sec_total != 0
 
                         // check if we are in prepare state
                         if(data.preparing_percent != 100 && data.local_copy_percent != 100 && data.transferred == 0 && data.length == 0){
@@ -514,8 +518,8 @@ export default {
                             return
                         }
 
-                        if(isWorking && percent < 100 && haveRestTime){
-                            file.percentage = percent
+                        if(done < length){
+                            file.percentage = Math.min(percent, 99)
                             file.rest = data.rest_sec_total
                             this.log(file.name + ' info', data)
                         }

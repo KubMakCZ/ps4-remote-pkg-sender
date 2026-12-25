@@ -156,9 +156,7 @@ test('an install request error does not mark the item installed or send the next
   assert.ok(logs.some(entry => entry.msg === 'Install error' && entry.type === 'error'))
 })
 
-test('an unfinished transfer with zero remaining time stays in progress', {
-  skip: 'Known issue: zero remaining time is treated as completion'
-}, async () => {
+test('an unfinished transfer with zero remaining time stays in progress', async () => {
   const first = file('first.pkg', 'installing')
   const second = file('second.pkg')
   const sent = []
@@ -177,4 +175,58 @@ test('an unfinished transfer with zero remaining time stays in progress', {
   assert.equal(first.status, 'installing')
   assert.equal(state.installed.length, 0)
   assert.deepEqual(sent, [])
+})
+
+test('a nearly finished transfer does not finish when rounded to 100 percent', async () => {
+  const first = file('first.pkg', 'installing')
+  const { context, state } = createContext([first], {
+    getTask: async () => ({
+      data: { status: 'success', length: 1000, transferred: 999, rest_sec_total: 1 }
+    })
+  })
+
+  context.info(first)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(first.status, 'installing')
+  assert.equal(first.percentage, 99)
+  assert.equal(state.installed.length, 0)
+})
+
+test('a task with no transfer length remains active during preparation', async () => {
+  for (const preparingPercent of [50, 100]) {
+    const first = file('first.pkg', 'installing')
+    const { context, state } = createContext([first], {
+      getTask: async () => ({
+        data: {
+          status: 'success',
+          length: 0,
+          transferred: 0,
+          preparing_percent: preparingPercent,
+          local_copy_percent: 0
+        }
+      })
+    })
+
+    context.info(first)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(first.status, 'installing')
+    assert.equal(state.installed.length, 0)
+  }
+})
+
+test('invalid task progress is reported instead of marking the transfer complete', async () => {
+  for (const [length, transferred] of [['unknown', 50], [0, 50]]) {
+    const first = file('first.pkg', 'installing')
+    const { context, state, logs } = createContext([first], {
+      getTask: async () => ({
+        data: { status: 'success', length, transferred, rest_sec_total: 0 }
+      })
+    })
+
+    context.info(first)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(first.status, 'installing')
+    assert.equal(state.installed.length, 0)
+    assert.ok(logs.some(entry => entry.type === 'error'))
+  }
 })

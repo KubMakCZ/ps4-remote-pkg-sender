@@ -41,6 +41,12 @@ test('PS4 requests preserve their JSON bodies and response handling', async t =>
         response.end(JSON.stringify({ error: 'Installation failed' }))
         return
       }
+      if (request.url === '/client-error' || request.url === '/unavailable') {
+        response.statusCode = request.url === '/client-error' ? 404 : 503
+        response.setHeader('content-type', 'application/json')
+        response.end(JSON.stringify({ error: 'Request failed' }))
+        return
+      }
       response.setHeader('content-type', 'text/plain')
       response.end("{status:'success', error_code:0x15}")
     })
@@ -89,6 +95,15 @@ test('PS4 requests preserve their JSON bodies and response handling', async t =>
     return true
   })
   assert.deepEqual(messages[0], ['main-error', 'Installation failed'])
+
+  for (const [endpoint, status] of [['client-error', 404], ['unavailable', 503]]) {
+    await assert.rejects(ps4.request(`${ps4.getURL()}/${endpoint}`, {}), error => {
+      assert.ok(error.response, 'original HTTP response was lost')
+      assert.equal(error.response.status, status)
+      assert.equal(error.response.data.error, 'Request failed')
+      return true
+    })
+  }
 
   await assert.rejects(ps4.request(`${ps4.getURL()}/timeout`, {}, { timeout: 50 }), error => {
     assert.equal(error.status, 4408)

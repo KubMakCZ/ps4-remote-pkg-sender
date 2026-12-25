@@ -134,6 +134,8 @@ let ps4 = {
                         // })
                         throw e
                     }
+
+                    throw e
                 })
                 .then( response => {
                     console.log("PS4 API Response", response)

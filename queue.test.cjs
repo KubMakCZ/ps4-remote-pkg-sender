@@ -156,6 +156,28 @@ test('an install request error does not mark the item installed or send the next
   assert.ok(logs.some(entry => entry.msg === 'Install error' && entry.type === 'error'))
 })
 
+test('HTTP installation failures preserve the error and do not retry or advance the queue', async () => {
+  for (const status of [404, 503]) {
+    const first = file('first.pkg')
+    const second = file('second.pkg')
+    const error = new Error(`HTTP ${status}`)
+    error.response = { status }
+    const sent = []
+    const { context, state, logs } = createContext([first, second], {
+      install: async item => {
+        sent.push(item.name)
+        throw error
+      }
+    })
+
+    await context.handleQueueScannerNextItem()
+    assert.deepEqual(sent, ['first.pkg'])
+    assert.equal(state.installed.length, 0)
+    assert.equal(second.status, 'in queue')
+    assert.ok(logs.some(entry => entry.msg === 'Install error' && entry.data === error))
+  }
+})
+
 test('an unfinished transfer with zero remaining time stays in progress', async () => {
   const first = file('first.pkg', 'installing')
   const second = file('second.pkg')

@@ -6,7 +6,7 @@
   "author": "Gkiokan <support@gkiokan.net>",
   "description": "Manage and send PKG files to your PS4 and PS5",
   "scripts": {
-    "test": "node --test server-routes.test.cjs axios-compat.test.cjs",
+    "test": "node --test server-routes.test.cjs axios-compat.test.cjs store-storage.test.cjs",
     "build": "electron-webpack && electron-builder --dir",
     "build:mac": "electron-webpack && electron-builder --mac",
     "build:win": "electron-webpack && electron-builder --win",
@@ -47,6 +47,7 @@
     "@njzy/ps4-pkg-info": "^0.1.0",
     "axios": "^1.23.0",
     "debounce": "^1.2.1",
+    "electron-store": "2.0.0",
     "express": "^4.22.3",
     "fs.promises": "^0.1.2",
     "net": "^1.0.2",

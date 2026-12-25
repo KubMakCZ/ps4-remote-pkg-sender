@@ -1,6 +1,7 @@
 import Vue from 'vue'
 import Vuex from 'vuex'
 import pathify from './pathify'
+import { createSharedStorage } from './storage'
 
 import { createPersistedState, createSharedMutations } from "vuex-electron"
 
@@ -26,6 +27,7 @@ function createStore(){
         plugins: [
             pathify.plugin,
             createPersistedState({
+                storage: createSharedStorage(),
                 throttle: 1000,
                 blacklist: [
                     'server/addLog', 
@@ -55,17 +57,4 @@ function createStore(){
     })
 }
 
-let store
-
-while(store === undefined){
-    try {
-        store = createStore()
-        break;
-    }
-    catch(e){
-        // alert("Error in Store, guess race condition. Recreating Storage." + e)
-        continue;
-    }
-}
-
-export default store
+export default createStore()
